@@ -1,184 +1,1162 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>宴会桌次选择系统</title>
-  <style>
-    :root{
-      --red:#a31318;
-      --red-dark:#6f1115;
-      --gold:#d7aa52;
-      --gold-light:#fff3d3;
-      --bg:#fff7e8;
-      --card:#fffdf8;
-      --line:#ecd3a1;
-      --text:#2c2119;
-      --muted:#866f5c;
-      --soft:#f7ead0;
-      --gray:#e9dfcf;
-      --green:#2f8f5b;
-      --shadow:0 12px 30px rgba(84,36,14,.08);
-      --radius:18px;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;background:linear-gradient(180deg,#fff8ea,#f4dfba);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--text)}
-    button,input,select,textarea{font:inherit}button{border:0;cursor:pointer}.hide{display:none!important}
-    .page{max-width:760px;margin:0 auto;min-height:100vh;background:rgba(255,250,241,.62)}
-    .header{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;padding:22px 18px 20px;border-radius:0 0 26px 26px;box-shadow:var(--shadow)}
-    .header h1{margin:0;font-size:24px;letter-spacing:.02em}.header p{margin:8px 0 0;color:#ffe4ad;font-size:13px;line-height:1.5}
-    .header .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pill{font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,232,174,.28);color:#ffe9bd}
-    .body{padding:14px 12px 80px}.card{background:var(--card);border:1px solid rgba(215,170,82,.45);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
-    .card-h{padding:15px 15px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.card-h h2{margin:0;color:var(--red-dark);font-size:18px}.card-h p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.card-b{padding:14px 15px 15px}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:10px 14px;border-radius:13px;font-weight:800;color:var(--red-dark);background:#fff;border:1px solid rgba(215,170,82,.58)}
-    .btn.primary{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;border-color:rgba(255,232,174,.38)}.btn.gold{background:linear-gradient(135deg,#ffe7a2,#d7aa52);color:#5a2c0d}.btn.ghost{background:transparent}.btn.danger{background:#7f2525;color:#fff}.btn.full{width:100%}
-    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.tab{padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--red-dark);font-weight:800;font-size:13px}.tab.on{background:var(--red);color:#fff;border-color:var(--red)}
-    .image-box{border-radius:16px;border:1px solid var(--line);background:#fff7df;overflow:hidden}.image-box img{display:block;width:100%;max-height:420px;object-fit:contain;background:#fff7df}.image-empty{height:210px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);background:linear-gradient(135deg,rgba(163,19,24,.08),rgba(215,170,82,.18))}.image-empty strong{display:block;color:var(--red-dark);font-size:17px;margin-bottom:6px}
-    .notice{border:1px dashed rgba(215,170,82,.58);background:#fffaf0;border-radius:14px;padding:12px;color:var(--muted);font-size:13px;line-height:1.65}.small{font-size:12px;color:var(--muted);line-height:1.55}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.field label{font-size:13px;color:var(--red-dark);font-weight:900}.field input,.field select,.field textarea{width:100%;border:1px solid rgba(215,170,82,.62);border-radius:12px;background:#fff;padding:10px 11px;outline:none}.field textarea{min-height:78px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(163,19,24,.08)}
-    .selector{display:grid;grid-template-columns:1fr 110px;gap:8px;margin-top:10px}.table-detail{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fffdf7,#fff4d8);padding:14px}.table-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.table-title h3{margin:0;color:var(--red-dark);font-size:24px}.status{font-size:12px;font-weight:900;padding:5px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--red-dark)}.status.main{background:var(--red);color:#fff;border-color:var(--red)}.status.full{background:var(--gray);color:#66584b}.count{font-size:28px;font-weight:900;margin:12px 0 2px;color:#0f0f0f}.remain{color:var(--muted);font-size:14px}.people{display:grid;gap:9px;margin-top:12px}.person{border:1px solid rgba(215,170,82,.45);border-radius:14px;background:#fff;padding:11px}.person h4{margin:0;color:var(--red-dark);font-size:16px}.person p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
-    .compact-list{display:grid;gap:8px;max-height:340px;overflow:auto;padding-right:2px}.table-line{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:13px;background:#fff;padding:10px}.table-line strong{color:var(--red-dark)}.table-line span{font-size:12px;color:var(--muted)}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{border:1px solid rgba(215,170,82,.45);background:#fff;border-radius:14px;padding:10px;text-align:center}.stat strong{display:block;color:var(--red-dark);font-size:20px}.stat span{font-size:11px;color:var(--muted)}
-    .entry{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff8ea,#efd8a8);padding:16px}.entry-box{width:min(430px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 70px rgba(72,28,10,.18);overflow:hidden}.entry-head{background:linear-gradient(135deg,var(--red),var(--red-dark));padding:24px 18px;color:#fff;text-align:center}.entry-head h2{margin:0;font-size:24px}.entry-head p{margin:8px 0 0;color:#ffe4ad;font-size:13px}.entry-body{padding:18px}
-    .admin{display:none}.admin.show{display:block}.admin-block{border:1px solid rgba(215,170,82,.45);border-radius:16px;background:#fffaf0;padding:13px;margin-bottom:12px}.admin-block h3{margin:0 0 10px;color:var(--red-dark);font-size:16px}.cap-list,.vip-list{display:grid;gap:8px;margin-top:8px}.tagrow{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px;font-size:13px}.tagrow button{background:#f6e5ca;color:var(--red-dark);border-radius:9px;padding:5px 8px;font-weight:800}
-    .modal-mask{display:none;position:fixed;inset:0;background:rgba(34,18,8,.5);z-index:60;align-items:center;justify-content:center;padding:14px}.modal-mask.show{display:flex}.modal{width:min(520px,100%);max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 25px 80px rgba(34,18,8,.28)}.modal-h{position:sticky;top:0;background:#fffaf0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;padding:15px}.modal-h h3{margin:0;color:var(--red-dark);font-size:18px}.modal-h p{margin:5px 0 0;color:var(--muted);font-size:12px}.modal-b{padding:15px}.close{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--red-dark);font-size:20px}
-    .toast{position:fixed;left:50%;bottom:24px;z-index:120;transform:translateX(-50%) translateY(18px);opacity:0;pointer-events:none;background:rgba(93,18,18,.96);color:#fff;padding:10px 14px;border-radius:999px;font-weight:800;box-shadow:0 10px 30px rgba(34,18,8,.25);transition:.18s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-    @media(max-width:560px){.page{max-width:none}.body{padding-left:10px;padding-right:10px}.actions{grid-template-columns:1fr}.row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.selector{grid-template-columns:1fr 88px}.tabs{gap:6px}.tab{font-size:12px;padding:9px 4px}.table-line{grid-template-columns:62px 1fr}.table-line .btn{grid-column:1/-1;width:100%;min-height:36px}.header{border-radius:0 0 22px 22px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宴会订座系统 V1.5</title>
+<style>
+:root{
+  --red:#a80f1d;
+  --red2:#c51d2b;
+  --dark:#4d1016;
+  --gold:#d7a947;
+  --gold2:#f5d98b;
+  --paper:#fffdf6;
+  --cream:#fff7e2;
+  --line:#e5c87e;
+  --muted:#8a7661;
+  --ink:#321f17;
+  --shadow:0 12px 32px rgba(77,16,22,.14);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  color:var(--ink);
+  background:#f7e8c6;
+}
+button,input,textarea,select{font:inherit}
+button{border:0;cursor:pointer}
+.hide{display:none!important}
+
+.mobile-shell{
+  width:100%;
+  max-width:430px;
+  min-height:100vh;
+  margin:0 auto;
+  background:linear-gradient(180deg,#fff8e7,#f0d9a8);
+  padding:10px 10px 58px;
+}
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  margin:-10px -10px 10px;
+  padding:9px 12px 8px;
+  text-align:center;
+  background:rgba(255,248,231,.96);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(215,169,71,.32);
+}
+.topbar h2{
+  margin:0;
+  font-size:15px;
+  color:var(--dark);
+  line-height:1.2;
+}
+.topbar p{
+  margin:3px 0 0;
+  font-size:11px;
+  color:var(--muted);
+}
+.btn{
+  height:42px;
+  border-radius:10px;
+  padding:0 14px;
+  font-weight:800;
+  color:var(--dark);
+  background:#fff;
+  border:1px solid var(--line);
+  box-shadow:0 4px 12px rgba(0,0,0,.04);
+}
+.btn.primary{
+  color:#fff;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  border-color:rgba(255,226,150,.45);
+}
+.btn.gold{
+  background:linear-gradient(135deg,#ffe8a8,#d7a23e);
+  color:#5a260d;
+}
+.btn.ghost{
+  box-shadow:none;
+  background:#fffdf8;
+}
+.btn.full{width:100%}
+.btn.small{
+  height:34px;
+  font-size:13px;
+  border-radius:8px;
+  padding:0 10px;
+}
+.card{
+  background:rgba(255,253,246,.94);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  margin-bottom:12px;
+}
+.card-h{padding:14px 14px 0}
+.card-h h3{
+  margin:0;
+  color:var(--dark);
+  font-size:17px;
+}
+.card-h p{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.55;
+}
+.card-b{padding:14px}
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-bottom:10px;
+}
+label{
+  font-size:13px;
+  font-weight:800;
+  color:var(--dark);
+}
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:#fffef9;
+  outline:none;
+  color:var(--ink);
+}
+textarea{
+  min-height:82px;
+  resize:vertical;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--red);
+  box-shadow:0 0 0 3px rgba(168,15,29,.08);
+}
+.note{
+  padding:10px;
+  border:1px dashed var(--line);
+  border-radius:12px;
+  background:#fff8e5;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+/* 入口页：上传背景图后直接展示原图，不再叠加黄滤镜 */
+.entry{
+  position:fixed;
+  inset:0;
+  z-index:99;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:#f2dba8;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.entry.has-bg{
+  background-color:#000;
+}
+.entrybox{
+  width:min(410px,100%);
+  border-radius:20px;
+  overflow:hidden;
+  background:rgba(255,253,246,.95);
+  box-shadow:0 22px 60px rgba(60,10,10,.22);
+}
+.entrytop{
+  padding:24px 20px;
+  text-align:center;
+  background:linear-gradient(135deg,var(--red),var(--dark));
+  color:#fff;
+}
+.entrytop h1{
+  margin:0;
+  font-size:22px;
+}
+.entrytop p{
+  margin:8px 0 0;
+  font-size:13px;
+  color:#ffe4ae;
+}
+.entrybody{padding:18px}
+
+/* 活动海报：不固定裁剪，完全按图片原比例显示 */
+.poster-card{
+  border-radius:18px;
+  overflow:hidden;
+  background:linear-gradient(135deg,var(--red),var(--dark));
+  color:#ffe9b2;
+  margin-bottom:12px;
+  box-shadow:var(--shadow);
+}
+.poster-empty{
+  min-height:150px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:22px 16px;
+}
+.poster-empty h1{
+  margin:0;
+  font-size:24px;
+}
+.poster-empty p{
+  margin:8px 0 0;
+  font-size:13px;
+  color:#ffe2a5;
+}
+.poster-img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:none;
+  object-fit:contain;
+  background:#fff;
+}
+
+/* 宴会厅图片也不裁剪 */
+.hall-img-card{
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:#fff7df;
+  margin-bottom:12px;
+}
+.hall-img-card img{
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+}
+.hall-empty{
+  min-height:160px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  color:var(--muted);
+  padding:18px;
+  background:linear-gradient(135deg,#fff6dd,#efd59d);
+}
+
+.action-tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:6px;
+  margin-bottom:10px;
+}
+.action-tabs .btn{
+  height:38px;
+  font-size:12px;
+  padding:0 6px;
+}
+.action-tabs .btn.active{
+  color:#fff;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+}
+
+.admin-bar{
+  display:none;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+.admin-bar.show{display:grid}
+
+.config{display:none}
+.config.show{display:block}
+.grid2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.btnrow{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.vip-box{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+  background:#fff;
+  margin-top:10px;
+}
+.vip-box h3{
+  margin:0 0 8px;
+  color:var(--dark);
+  font-size:16px;
+}
+
+.select-row{
+  display:grid;
+  grid-template-columns:1fr 86px;
+  gap:8px;
+  margin-bottom:10px;
+}
+.status{
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fffdfa;
+  padding:12px;
+  margin-bottom:10px;
+}
+.status h3{
+  margin:0 0 6px;
+  color:var(--dark);
+  font-size:20px;
+}
+.status p{
+  margin:4px 0;
+  color:var(--muted);
+  font-size:13px;
+}
+.round-wrap{
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:linear-gradient(180deg,#fff8e7,#f4dfae);
+  margin-bottom:10px;
+}
+.round-title{
+  font-weight:900;
+  color:var(--dark);
+  margin-bottom:8px;
+  text-align:center;
+}
+.round{
+  position:relative;
+  width:292px;
+  height:292px;
+  margin:0 auto;
+  max-width:100%;
+}
+.table-center{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:118px;
+  height:118px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  background:radial-gradient(circle,#fff6dd,#e9ca72);
+  border:1px solid #c99936;
+  color:var(--dark);
+  font-weight:900;
+  font-size:21px;
+  box-shadow:inset 0 3px 8px rgba(255,255,255,.6);
+}
+.seat{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  width:50px;
+  height:42px;
+  border-radius:12px;
+  background:#fffef6;
+  border:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-size:11px;
+  font-weight:900;
+  color:var(--dark);
+  line-height:1.12;
+  box-shadow:0 6px 14px rgba(72,20,12,.08);
+}
+.seat.used{
+  background:#d9b45a;
+  color:#492610;
+}
+.seat.mine{
+  outline:2px solid var(--red);
+  background:#fff0b8;
+}
+.seat.lock{
+  background:#b9944a;
+  color:#fff;
+  cursor:not-allowed;
+}
+.compact{
+  max-height:180px;
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  margin-top:10px;
+}
+.compact-row{
+  display:grid;
+  grid-template-columns:70px 1fr 48px;
+  align-items:center;
+  padding:9px;
+  border-bottom:1px solid #f0dfb4;
+  font-size:12px;
+}
+.compact-row:last-child{border-bottom:0}
+.compact-row b{color:var(--dark)}
+.compact-row span{color:var(--muted)}
+.person{
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  padding:10px;
+  margin-bottom:8px;
+}
+.person h4{
+  margin:0;
+  color:var(--dark);
+  font-size:15px;
+}
+.person p{
+  margin:4px 0 0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.45;
+}
+.modal-mask{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(30,14,8,.5);
+  z-index:50;
+  align-items:center;
+  justify-content:center;
+  padding:14px;
+}
+.modal-mask.show{display:flex}
+.modal{
+  width:min(420px,100%);
+  max-height:88vh;
+  overflow:auto;
+  background:var(--paper);
+  border-radius:18px;
+  border:1px solid var(--line);
+  box-shadow:0 26px 70px rgba(30,14,8,.3);
+}
+.modal-h{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:14px;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  background:#fffdf6;
+  z-index:2;
+}
+.modal-h h3{
+  margin:0;
+  color:var(--dark);
+  font-size:18px;
+}
+.modal-h p{
+  margin:4px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+.close{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:#fff;
+  border:1px solid var(--line);
+  color:var(--dark);
+  font-size:20px;
+}
+.modal-b{padding:14px}
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  z-index:80;
+  transform:translateX(-50%) translateY(15px);
+  opacity:0;
+  transition:.18s;
+  background:rgba(74,16,21,.96);
+  color:#fff;
+  padding:10px 14px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:800;
+}
+.toast.show{
+  opacity:1;
+  transform:translateX(-50%);
+}
+@media(max-width:420px){
+  .mobile-shell{max-width:none}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
-  <div class="entry" id="entry">
-    <div class="entry-box">
-      <div class="entry-head"><h2>宴会桌次选择系统</h2><p>管理员配置活动，参会人员选择桌次</p></div>
-      <div class="entry-body">
-        <div class="field"><label>管理员密码</label><input id="entryPwd" type="password" placeholder="管理员输入密码进入后台"></div>
-        <div class="actions"><button class="btn primary" id="entryAdmin">管理员登录</button><button class="btn gold" id="entryGuest">进入选桌页面</button></div>
-        <p class="small">默认管理员密码：<b>admin123</b>。普通用户不能修改桌数、主桌和人员配置。</p>
+<div class="entry" id="entry">
+  <div class="entrybox">
+    <div class="entrytop">
+      <h1>宴会订座系统</h1>
+      <p>管理桌次活动，参会人员选择座位</p>
+    </div>
+    <div class="entrybody">
+      <div class="field">
+        <label>管理员密码</label>
+        <input id="entryPwd" type="password" placeholder="管理员输入密码进入后台">
       </div>
+      <button class="btn primary full" id="entryAdmin">管理员登录</button>
+      <button class="btn gold full" id="entryGuest" style="margin-top:8px">进入选座页面</button>
+      <div class="note" style="margin-top:12px">默认管理员密码：admin123。管理员登录后可退出管理，再以游客身份检查上传图片与页面效果。</div>
     </div>
   </div>
+</div>
 
-  <div class="page">
-    <header class="header">
-      <h1>宴会桌次选择系统</h1>
-      <p id="eventName">某某活动晚宴</p>
-      <div class="meta"><span class="pill" id="eventDate">时间：待设置</span><span class="pill" id="eventVenue">地点：待设置</span><span class="pill" id="eventOrg">主办：待设置</span></div>
-    </header>
-    <main class="body">
-      <div class="actions" style="margin-bottom:12px"><button class="btn" id="queryTop">查询我的桌次</button><button class="btn primary" id="adminTop">管理配置</button></div>
-
-      <section class="card admin" id="adminPanel">
-        <div class="card-h"><div><h2>管理配置</h2><p>按桌次管理，不细分具体座位。</p></div><button class="btn ghost" id="closeAdmin">收起</button></div>
-        <div class="card-b">
-          <div class="admin-block">
-            <h3>活动信息</h3>
-            <div class="field"><label>活动名称</label><input id="cfgEvent"></div>
-            <div class="row"><div class="field"><label>活动时间</label><input id="cfgDate"></div><div class="field"><label>活动地点</label><input id="cfgVenue"></div></div>
-            <div class="field"><label>主办单位</label><input id="cfgOrg"></div>
-          </div>
-          <div class="admin-block">
-            <h3>宴会厅现场图</h3>
-            <div class="field"><label>上传图片</label><input id="cfgImage" type="file" accept="image/*"></div>
-            <div class="actions"><button class="btn" id="removeImage">移除图片</button></div>
-            <p class="small">图片只作为桌号位置参照，不做 AI 识别、不做图片热区点击。</p>
-          </div>
-          <div class="admin-block">
-            <h3>桌次设置</h3>
-            <div class="row"><div class="field"><label>总桌数</label><input id="cfgTotal" type="number" min="1" max="300"></div><div class="field"><label>默认每桌人数</label><input id="cfgDefaultCap" type="number" min="1" max="80"></div></div>
-            <div class="field"><label>主桌编号</label><input id="cfgMainTables" placeholder="如：1,2"></div>
-            <div class="actions"><button class="btn primary" id="saveBasic">保存基础设置</button></div>
-          </div>
-          <div class="admin-block">
-            <h3>特殊容量设置</h3>
-            <p class="small">多数桌子用默认人数。只有个别桌人数不同，才在这里单独设置。</p>
-            <div class="row"><div class="field"><label>桌号</label><select id="capTable"></select></div><div class="field"><label>该桌人数</label><input id="capValue" type="number" min="1" max="80"></div></div>
-            <div class="actions"><button class="btn gold" id="addCap">保存该桌容量</button><button class="btn" id="clearCaps">清空特殊容量</button></div>
-            <div class="cap-list" id="capList"></div>
-          </div>
-          <div class="admin-block">
-            <h3>主桌人员录入</h3>
-            <p class="small">建议逐个添加，最不容易出错。若主桌人员很多，再使用批量导入。</p>
-            <div class="row"><div class="field"><label>主桌桌号</label><select id="vipTable"></select></div><div class="field"><label>姓名 *</label><input id="vipName" placeholder="如：王总"></div></div>
-            <div class="row"><div class="field"><label>单位</label><input id="vipCompany"></div><div class="field"><label>职务</label><input id="vipTitle"></div></div>
-            <div class="field"><label>联系方式</label><input id="vipPhone"></div>
-            <div class="field"><label>备注/简介</label><textarea id="vipIntro" placeholder="可选"></textarea></div>
-            <div class="actions"><button class="btn gold" id="addVip">添加主桌人员</button></div>
-            <div class="vip-list" id="vipList"></div>
-          </div>
-          <div class="admin-block">
-            <h3>批量导入主桌人员，可选</h3>
-            <p class="small">每行固定格式：桌号，姓名，单位，职务，联系方式，备注。系统只接受主桌编号，错误行会提示跳过。</p>
-            <div class="field"><textarea id="bulkVip" placeholder="1，王总，某某集团，董事长，13800000000，主桌嘉宾&#10;2，陈总，某某公司，总经理，13900000000，主桌嘉宾"></textarea></div>
-            <div class="actions"><button class="btn" id="importVip">批量导入</button><button class="btn danger" id="clearPeople">清空全部人员</button></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-b">
-          <div class="tabs"><button class="tab on" data-view="select">选择桌次</button><button class="tab" data-view="query">查询桌次</button><button class="tab" data-view="people">人员列表</button></div>
-          <div id="selectView">
-            <div class="image-box" id="imageBox"></div>
-            <div class="card" style="box-shadow:none;margin-top:12px;margin-bottom:0">
-              <div class="card-b">
-                <div class="field"><label>输入或选择桌号</label><div class="selector"><select id="tableSelect"></select><button class="btn primary" id="viewTable">查看</button></div></div>
-                <div id="tableDetail" class="table-detail"></div>
-              </div>
-            </div>
-          </div>
-          <div id="queryView" class="hide">
-            <div class="notice" style="margin-bottom:12px">输入姓名查询自己已加入的桌次。</div>
-            <div class="row"><div class="field"><label>姓名</label><input id="queryName" placeholder="请输入姓名"></div><div class="field"><label>手机号后四位，可选</label><input id="queryPhone" placeholder="如：8888"></div></div>
-            <button class="btn primary full" id="runQuery">查询</button>
-            <div class="people" id="queryResult"></div>
-          </div>
-          <div id="peopleView" class="hide">
-            <div class="field"><label>搜索人员</label><input id="peopleSearch" placeholder="姓名、单位、职务、桌号"></div>
-            <div class="people" id="peopleList"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-h"><div><h2>桌次概览</h2><p>不是大卡片堆叠，100桌也可以快速查看。</p></div></div>
-        <div class="card-b">
-          <div class="stats"><div class="stat"><strong id="statTables">0</strong><span>桌数</span></div><div class="stat"><strong id="statSeats">0</strong><span>名额</span></div><div class="stat"><strong id="statPeople">0</strong><span>已入座</span></div><div class="stat"><strong id="statOpen">0</strong><span>剩余</span></div></div>
-          <div class="compact-list" id="compactList" style="margin-top:12px"></div>
-        </div>
-      </section>
-    </main>
+<div class="mobile-shell">
+  <div class="topbar">
+    <h2>宴会订座系统</h2>
+    <p id="topSub">活动桌次与座位选择</p>
   </div>
 
-  <div class="modal-mask" id="joinModal"><div class="modal"><div class="modal-h"><div><h3>加入桌次</h3><p id="joinTip">填写信息后加入该桌</p></div><button class="close" id="closeJoin">×</button></div><div class="modal-b"><div class="notice" id="joinNotice"></div><div class="field" style="margin-top:12px"><label>姓名 *</label><input id="joinName"></div><div class="field"><label>单位 / 公司</label><input id="joinCompany"></div><div class="field"><label>职务</label><input id="joinTitle"></div><div class="field"><label>联系方式</label><input id="joinPhone"></div><div class="field"><label>简介 / 资源需求</label><textarea id="joinIntro"></textarea></div><button class="btn primary full" id="confirmJoin">确认加入此桌</button></div></div></div>
-  <div class="toast" id="toast">已保存</div>
+  <div class="poster-card" id="posterBox"></div>
+
+  <div class="admin-bar" id="adminBar">
+    <button class="btn primary" id="adminToggle">管理配置</button>
+    <button class="btn gold" id="adminExit">退出管理 / 游客预览</button>
+  </div>
+  <button class="btn primary full" id="adminOpen" style="margin-bottom:10px">管理配置</button>
+
+  <div class="action-tabs">
+    <button class="btn active" data-view="select">选择座位</button>
+    <button class="btn" data-view="query">查询座位</button>
+    <button class="btn" data-view="people">人员列表</button>
+  </div>
+
+  <section class="card config" id="config">
+    <div class="card-h">
+      <h3>管理配置</h3>
+      <p>图片会自动压缩并单独保存，退出后再以游客身份进入也会保留。</p>
+    </div>
+    <div class="card-b">
+      <div class="field"><label>活动名称</label><input id="cfgEvent"></div>
+      <div class="grid2">
+        <div class="field"><label>活动时间</label><input id="cfgDate"></div>
+        <div class="field"><label>活动地点</label><input id="cfgVenue"></div>
+      </div>
+      <div class="field"><label>主办单位</label><input id="cfgOrg"></div>
+
+      <div class="field"><label>首页背景图</label><input id="cfgBg" type="file" accept="image/*"></div>
+      <div class="field"><label>活动主画面海报</label><input id="cfgPoster" type="file" accept="image/*"></div>
+      <div class="field"><label>宴会厅现场桌位图</label><input id="cfgHall" type="file" accept="image/*"></div>
+
+      <div class="grid2">
+        <div class="field"><label>总桌数</label><input id="cfgTotal" type="number" min="1" max="200"></div>
+        <div class="field"><label>默认每桌人数</label><input id="cfgCap" type="number" min="1" max="50"></div>
+      </div>
+      <div class="field"><label>主桌编号</label><input id="cfgMain" placeholder="如：1,2"></div>
+      <div class="field"><label>特殊桌人数，可选</label><textarea id="cfgCaps" placeholder="每行一个，如：&#10;1=8&#10;2=8&#10;15=12"></textarea></div>
+      <div class="btnrow">
+        <button class="btn primary" id="saveCfg">保存配置</button>
+        <button class="btn" id="clearImages">清除图片</button>
+        <button class="btn" id="exportData">导出数据</button>
+        <button class="btn" id="importBtn">导入数据</button>
+        <input class="hide" id="importFile" type="file" accept="application/json">
+      </div>
+
+      <div class="vip-box">
+        <h3>主桌人员：单个添加</h3>
+        <div class="grid2">
+          <div class="field"><label>桌号</label><select id="vipTable"></select></div>
+          <div class="field"><label>座位号</label><select id="vipSeat"></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>姓名 *</label><input id="vipName"></div>
+          <div class="field"><label>手机号 *</label><input id="vipPhone"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>单位</label><input id="vipCompany"></div>
+          <div class="field"><label>职务</label><input id="vipTitle"></div>
+        </div>
+        <div class="field"><label>备注</label><input id="vipIntro"></div>
+        <button class="btn gold full" id="addVip">添加主桌人员</button>
+      </div>
+
+      <div class="vip-box">
+        <h3>主桌人员：批量导入</h3>
+        <div class="note">固定格式：桌号，座位号，姓名，手机号，单位，职务，备注。系统会校验主桌、手机号重复、座位重复。</div>
+        <textarea id="vipBatch" placeholder="1,1,王总,13800000000,某某集团,董事长,主桌嘉宾&#10;1,2,陈会长,13800000001,主办方,会长,主桌嘉宾"></textarea>
+        <button class="btn gold full" id="importVip">批量导入主桌人员</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="selectView">
+    <div class="hall-img-card" id="hallBox"></div>
+
+    <section class="card">
+      <div class="card-h">
+        <h3>选择桌号</h3>
+        <p>先对照宴会厅桌位图，再选择桌号查看座位。</p>
+      </div>
+      <div class="card-b">
+        <div class="select-row">
+          <select id="tableSelect"></select>
+          <button class="btn primary" id="viewTable">查看</button>
+        </div>
+        <div id="tableStatus" class="status"></div>
+        <div id="seatPanel" class="round-wrap"></div>
+        <div class="compact" id="compactList"></div>
+      </div>
+    </section>
+  </section>
+
+  <section id="queryView" class="hide card">
+    <div class="card-h">
+      <h3>查询我的座位</h3>
+      <p>姓名和手机号后四位用于区分同名人员。</p>
+    </div>
+    <div class="card-b">
+      <div class="field"><label>姓名</label><input id="qName" placeholder="请输入姓名"></div>
+      <div class="field"><label>手机号后四位</label><input id="qPhone" placeholder="如：8888"></div>
+      <button class="btn primary full" id="runQuery">查询</button>
+      <div id="queryResult" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="peopleView" class="hide card">
+    <div class="card-h">
+      <h3>人员列表</h3>
+      <p>如有重名，系统自动在姓名后显示手机号后四位。</p>
+    </div>
+    <div class="card-b">
+      <div class="field"><label>搜索</label><input id="peopleSearch" placeholder="姓名、单位、桌号、手机号"></div>
+      <div id="peopleList"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-mask" id="joinModal">
+  <div class="modal">
+    <div class="modal-h">
+      <div><h3>填写订座信息</h3><p id="joinSub"></p></div>
+      <button class="close" id="closeJoin">×</button>
+    </div>
+    <div class="modal-b">
+      <div class="field"><label>姓名 *</label><input id="joinName"></div>
+      <div class="field"><label>手机号 *</label><input id="joinPhone"></div>
+      <div class="grid2">
+        <div class="field"><label>单位</label><input id="joinCompany"></div>
+        <div class="field"><label>职务</label><input id="joinTitle"></div>
+      </div>
+      <div class="field"><label>备注</label><input id="joinIntro"></div>
+      <button class="btn primary full" id="confirmJoin">确认选择该座位</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-const KEY='banquet_table_system_v1_2';
-const def={config:{event:'某某活动晚宴',date:'2026-07-07 18:30',venue:'某某酒店 · 某某厅',org:'主办方名称',total:15,defaultCap:10,mainTables:[1,2],caps:{},image:''},people:[{id:'P001',tableNo:1,name:'王总',company:'某某集团',title:'董事长',phone:'13800000001',intro:'主桌嘉宾',vip:true},{id:'P002',tableNo:1,name:'陈会长',company:'主办方',title:'会长',phone:'13800000002',intro:'主桌嘉宾',vip:true},{id:'P003',tableNo:5,name:'李明',company:'星河科技',title:'合伙人',phone:'13800008888',intro:'希望链接企业资源',vip:false}],myId:null,selectedTable:3};
-let state=load(),view='select',joinTable=null;const $=id=>document.getElementById(id);
-function clone(o){return JSON.parse(JSON.stringify(o))}function load(){try{let r=localStorage.getItem(KEY);if(!r)return clone(def);let p=JSON.parse(r);return{config:{...clone(def.config),...(p.config||{})},people:Array.isArray(p.people)?p.people:[],myId:p.myId||null,selectedTable:p.selectedTable||1}}catch(e){return clone(def)}}function save(){localStorage.setItem(KEY,JSON.stringify(state))}function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1600)}function id(){return'P'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-function cap(n){return Number(state.config.caps[n])||Number(state.config.defaultCap)||10}function isMain(n){return state.config.mainTables.map(Number).includes(Number(n))}function people(n){return state.people.filter(p=>Number(p.tableNo)===Number(n))}function st(n){let ps=people(n),c=cap(n);return{used:ps.length,cap:c,open:Math.max(0,c-ps.length),full:ps.length>=c,main:isMain(n),mine:ps.some(p=>p.id===state.myId),people:ps}}function mask(p){let s=String(p||'');return /^1\d{10}$/.test(s)?s.slice(0,3)+'****'+s.slice(7):s}
-function render(){renderHeader();renderConfig();renderImage();renderSelectors();renderTableDetail();renderCompact();renderStats();if(view==='people')renderPeople()}function renderHeader(){let c=state.config;$('eventName').textContent=c.event;$('eventDate').textContent='时间：'+c.date;$('eventVenue').textContent='地点：'+c.venue;$('eventOrg').textContent='主办：'+c.org}
-function renderImage(){let box=$('imageBox');box.innerHTML=state.config.image?`<img src="${state.config.image}" alt="宴会厅现场图">`:`<div class="image-empty"><div><strong>暂无宴会厅现场图</strong><span>管理员上传后，用户可按图片中的桌号位置选择桌次。</span></div></div>`}
-function renderSelectors(){let opts='';for(let i=1;i<=state.config.total;i++){let s=st(i);opts+=`<option value="${i}">${i}号桌｜${s.main?'主桌':s.full?'已满':'可加入'}｜${s.used}/${s.cap}</option>`}$('tableSelect').innerHTML=opts;$('tableSelect').value=Math.min(state.selectedTable,state.config.total)}
-function renderTableDetail(){let n=Number($('tableSelect').value)||state.selectedTable||1;state.selectedTable=n;let s=st(n);let cls=s.main?' main':s.full?' full':'';let html=`<div class="table-title"><h3>${n}号桌</h3><span class="status${cls}">${s.main?'主桌锁定':s.full?'已满':'可加入'}</span></div><div class="count">${s.used}/${s.cap}</div><div class="remain">${s.main?'主桌由管理员提前安排':s.full?'该桌已满':`剩余 ${s.open} 个名额`}</div>`;if(!s.main&&!s.full)html+=`<button class="btn primary full" style="margin-top:12px" onclick="startJoin(${n})">加入${n}号桌</button>`;html+=`<div class="people"><h4 style="margin:4px 0;color:var(--red-dark)">当前人员</h4>${s.people.length?s.people.map(personHTML).join(''):'<div class="notice">当前还没有人员加入该桌。</div>'}</div>`;$('tableDetail').innerHTML=html;save()}
-function personHTML(p){return`<div class="person"><h4>${esc(p.name)}${p.vip?' · 主桌嘉宾':''}${p.id===state.myId?' · 我的桌次':''}</h4><p>${p.tableNo}号桌｜${esc(p.company||'未填写')}｜${esc(p.title||'未填写')}</p><p>联系方式：${esc(mask(p.phone)||'未填写')}</p>${p.intro?`<p>简介：${esc(p.intro)}</p>`:''}</div>`}
-window.startJoin=function(n){let s=st(n);if(s.main)return toast('主桌不开放自选');if(s.full)return toast('该桌已满');joinTable=n;$('joinTip').textContent=`正在加入 ${n}号桌`;$('joinNotice').innerHTML=`<b style="color:var(--red-dark)">当前选择：${n}号桌</b><br>已入座 ${s.used}/${s.cap}，剩余 ${s.open} 个名额。`;['joinName','joinCompany','joinTitle','joinPhone','joinIntro'].forEach(x=>$(x).value='');show('joinModal')}
-function confirmJoin(){if(!joinTable)return;let s=st(joinTable),name=$('joinName').value.trim();if(!name)return toast('请填写姓名');if(s.main||s.full){hide('joinModal');render();return toast('该桌不可加入')}let p={id:id(),tableNo:joinTable,name,company:$('joinCompany').value.trim(),title:$('joinTitle').value.trim(),phone:$('joinPhone').value.trim(),intro:$('joinIntro').value.trim(),vip:false};state.people.push(p);state.myId=p.id;save();hide('joinModal');render();toast(`已加入${joinTable}号桌`)}
-function renderCompact(){let html='';for(let i=1;i<=state.config.total;i++){let s=st(i);html+=`<div class="table-line"><strong>${i}号桌</strong><span>${s.main?'主桌锁定':s.full?'已满':`剩余${s.open}`}｜${s.used}/${s.cap}</span><button class="btn" onclick="jumpTable(${i})">查看</button></div>`}$('compactList').innerHTML=html}window.jumpTable=function(n){setView('select');$('tableSelect').value=n;state.selectedTable=n;renderTableDetail();scrollTo({top:document.querySelector('.card').offsetTop,behavior:'smooth'})}
-function renderStats(){let seats=0;for(let i=1;i<=state.config.total;i++)seats+=cap(i);$('statTables').textContent=state.config.total;$('statSeats').textContent=seats;$('statPeople').textContent=state.people.length;$('statOpen').textContent=Math.max(0,seats-state.people.length)}
-function setView(v){view=v;['select','query','people'].forEach(x=>$(x+'View').classList.toggle('hide',x!==v));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(v==='people')renderPeople()}
-function runQuery(){let name=$('queryName').value.trim(),p4=$('queryPhone').value.trim();if(!name)return toast('请输入姓名');let arr=state.people.filter(p=>p.name.includes(name));if(p4)arr=arr.filter(p=>String(p.phone||'').endsWith(p4));$('queryResult').innerHTML=arr.length?arr.map(p=>personHTML(p)+`<button class="btn gold full" onclick="markMine('${p.id}')">设为我的桌次</button>`).join(''):'<div class="notice">暂未查询到桌次信息。</div>'}window.markMine=function(pid){state.myId=pid;save();render();toast('已设为我的桌次')}
-function renderPeople(){let kw=($('peopleSearch').value||'').trim().toLowerCase();let arr=state.people;if(kw)arr=arr.filter(p=>[p.name,p.company,p.title,p.phone,p.intro,p.tableNo+'号桌'].some(v=>String(v||'').toLowerCase().includes(kw)));$('peopleList').innerHTML=arr.length?arr.map(personHTML).join(''):'<div class="notice">暂无人员信息。</div>'}
-function renderConfig(){let c=state.config;$('cfgEvent').value=c.event;$('cfgDate').value=c.date;$('cfgVenue').value=c.venue;$('cfgOrg').value=c.org;$('cfgTotal').value=c.total;$('cfgDefaultCap').value=c.defaultCap;$('cfgMainTables').value=c.mainTables.join(',');let opts='';for(let i=1;i<=c.total;i++)opts+=`<option value="${i}">${i}号桌</option>`;$('capTable').innerHTML=opts;$('vipTable').innerHTML=c.mainTables.length?c.mainTables.map(n=>`<option value="${n}">${n}号桌</option>`).join(''):'<option value="">请先设置主桌</option>';renderCaps();renderVipList()}
-function renderCaps(){let entries=Object.entries(state.config.caps||{});$('capList').innerHTML=entries.length?entries.map(([k,v])=>`<div class="tagrow"><span>${k}号桌：${v}人</span><button onclick="delCap(${k})">删除</button></div>`).join(''):'<p class="small">暂无特殊容量。</p>'}window.delCap=function(k){delete state.config.caps[k];save();render()}
-function renderVipList(){let arr=state.people.filter(p=>p.vip);$('vipList').innerHTML=arr.length?arr.map(p=>`<div class="tagrow"><span>${p.tableNo}号桌｜${esc(p.name)}｜${esc(p.company||'')}</span><button onclick="delPerson('${p.id}')">删除</button></div>`).join(''):'<p class="small">暂无主桌人员。</p>'}window.delPerson=function(pid){state.people=state.people.filter(p=>p.id!==pid);save();render()}
-function saveBasic(){let list=String($('cfgMainTables').value||'').split(/[,，\s]+/).map(x=>parseInt(x,10)).filter(n=>Number.isFinite(n)&&n>0);state.config={...state.config,event:$('cfgEvent').value.trim()||'某某活动晚宴',date:$('cfgDate').value.trim()||'待设置',venue:$('cfgVenue').value.trim()||'待设置',org:$('cfgOrg').value.trim()||'主办方名称',total:Math.max(1,Math.min(300,parseInt($('cfgTotal').value,10)||15)),defaultCap:Math.max(1,Math.min(80,parseInt($('cfgDefaultCap').value,10)||10)),mainTables:[...new Set(list)]};state.people=state.people.filter(p=>Number(p.tableNo)<=state.config.total);save();render();toast('基础设置已保存')}
-function addCap(){let t=Number($('capTable').value),v=Number($('capValue').value);if(!t||!v)return toast('请选择桌号并填写人数');state.config.caps[t]=v;save();render();toast('特殊容量已保存')}function addVip(){let t=Number($('vipTable').value),name=$('vipName').value.trim();if(!t)return toast('请先设置主桌编号');if(!name)return toast('请填写姓名');state.people.push({id:id(),tableNo:t,name,company:$('vipCompany').value.trim(),title:$('vipTitle').value.trim(),phone:$('vipPhone').value.trim(),intro:$('vipIntro').value.trim(),vip:true});['vipName','vipCompany','vipTitle','vipPhone','vipIntro'].forEach(x=>$(x).value='');save();render();toast('主桌人员已添加')}
-function importVip(){let lines=String($('bulkVip').value||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),ok=0,bad=0,main=new Set(state.config.mainTables.map(Number));for(let line of lines){let a=line.split(/[,，\t]/).map(x=>x.trim());let t=parseInt(a[0],10);if(!main.has(t)||!a[1]){bad++;continue}state.people.push({id:id(),tableNo:t,name:a[1],company:a[2]||'',title:a[3]||'',phone:a[4]||'',intro:a[5]||'',vip:true});ok++}save();render();toast(`导入${ok}人，跳过${bad}行`)}
-function handleImage(f){if(!f)return;let r=new FileReader();r.onload=()=>{state.config.image=r.result;save();render();toast('图片已上传')};r.readAsDataURL(f)}
-function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.remove('show')}function adminLogin(){if($('entryPwd').value.trim()==='admin123'){$('entry').classList.add('hide');$('adminPanel').classList.add('show');render();toast('已进入管理配置')}else toast('密码不正确')}function openAdmin(){let p=prompt('请输入管理员密码');if(p===null)return;if(String(p).trim()==='admin123'){$('adminPanel').classList.add('show');scrollTo({top:0,behavior:'smooth'});toast('已进入管理配置')}else toast('密码不正确')}
-function bind(){$('entryAdmin').onclick=adminLogin;$('entryGuest').onclick=()=>{$('entry').classList.add('hide');$('adminPanel').classList.remove('show')};$('entryPwd').addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin()});$('adminTop').onclick=openAdmin;$('closeAdmin').onclick=()=>$('adminPanel').classList.remove('show');$('queryTop').onclick=()=>setView('query');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setView(b.dataset.view));$('viewTable').onclick=()=>{state.selectedTable=Number($('tableSelect').value);renderTableDetail()};$('tableSelect').onchange=()=>{state.selectedTable=Number($('tableSelect').value);renderTableDetail()};$('saveBasic').onclick=saveBasic;$('addCap').onclick=addCap;$('clearCaps').onclick=()=>{state.config.caps={};save();render();toast('已清空特殊容量')};$('addVip').onclick=addVip;$('importVip').onclick=importVip;$('clearPeople').onclick=()=>{if(confirm('确认清空全部人员吗？')){state.people=[];state.myId=null;save();render();toast('已清空人员')}};$('cfgImage').onchange=e=>handleImage(e.target.files[0]);$('removeImage').onclick=()=>{state.config.image='';save();render();toast('图片已移除')};$('runQuery').onclick=runQuery;$('peopleSearch').oninput=renderPeople;$('confirmJoin').onclick=confirmJoin;$('closeJoin').onclick=()=>hide('joinModal');$('joinModal').addEventListener('click',e=>{if(e.target.id==='joinModal')hide('joinModal')})}
-bind();render();
+const KEY="banquet_booking_v14";
+const DEFAULT={
+ config:{
+  event:"某某活动晚宴",
+  date:"2026-07-07 18:30",
+  venue:"某某酒店 · 某某厅",
+  org:"主办方名称",
+  total:15,
+  cap:10,
+  main:[1,2],
+  caps:{},
+  poster:"",
+  hall:"",
+  bg:""
+ },
+ people:[
+  {id:"P1",table:1,seat:1,name:"王总",phone:"13800000001",company:"某某集团",title:"董事长",intro:"主桌嘉宾",vip:true},
+  {id:"P2",table:1,seat:2,name:"王总",phone:"13800000002",company:"主办方",title:"会长",intro:"主桌嘉宾",vip:true},
+  {id:"P3",table:3,seat:1,name:"张三",phone:"13800008888",company:"星河科技",title:"合伙人",intro:"",vip:false}
+ ],
+ my:null,
+ selectedTable:3,
+ isAdmin:false
+};
+let state=load();
+let chosen=null;
+let assets={bg:"",poster:"",hall:""};
+const $=id=>document.getElementById(id);
+
+const ASSET_DB="banquet_booking_assets_v15";
+const ASSET_STORE="images";
+function openAssetDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(ASSET_DB,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore(ASSET_STORE);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+async function putAsset(key,value){
+ const db=await openAssetDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(ASSET_STORE,"readwrite");
+  tx.objectStore(ASSET_STORE).put(value,key);
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+async function getAsset(key){
+ const db=await openAssetDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(ASSET_STORE,"readonly");
+  const req=tx.objectStore(ASSET_STORE).get(key);
+  req.onsuccess=()=>resolve(req.result||"");
+  req.onerror=()=>reject(req.error);
+ });
+}
+async function delAsset(key){
+ const db=await openAssetDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(ASSET_STORE,"readwrite");
+  tx.objectStore(ASSET_STORE).delete(key);
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+async function loadAssets(){
+ try{
+  assets.bg=await getAsset("bg");
+  assets.poster=await getAsset("poster");
+  assets.hall=await getAsset("hall");
+ }catch(e){
+  console.warn("图片资源读取失败",e);
+ }
+}
+function compressImage(file,maxW=1200,maxH=1800,quality=.82){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=()=>reject(reader.error);
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    let w=img.width,h=img.height;
+    const ratio=Math.min(maxW/w,maxH/h,1);
+    w=Math.round(w*ratio);h=Math.round(h*ratio);
+    const canvas=document.createElement("canvas");
+    canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(img,0,0,w,h);
+    resolve(canvas.toDataURL("image/jpeg",quality));
+   };
+   img.onerror=()=>reject(new Error("图片读取失败"));
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+async function saveImageAsset(key,file,maxW,maxH){
+ if(!file)return;
+ try{
+  toast("图片处理中，请稍等");
+  const data=await compressImage(file,maxW,maxH,.82);
+  await putAsset(key,data);
+  assets[key]=data;
+  state.config[key+"Saved"]=true;
+  save();
+  renderAll();
+  toast("图片已保存");
+ }catch(e){
+  console.error(e);
+  toast("图片保存失败，建议换小一点的图片");
+ }
+}
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(!raw) return clone(DEFAULT);
+  const parsed=JSON.parse(raw);
+  const cfg={...clone(DEFAULT.config),...(parsed.config||{})};
+  // 兼容旧版：避免旧 base64 图片继续占用 localStorage。
+  delete cfg.bg; delete cfg.poster; delete cfg.hall;
+  return {
+   ...clone(DEFAULT),
+   ...parsed,
+   config:cfg,
+   people:Array.isArray(parsed.people)?parsed.people:[],
+   isAdmin:false
+  }
+ }catch(e){return clone(DEFAULT)}
+}
+function save(){
+ try{
+  const light={...state,isAdmin:false};
+  // 图片不再塞进 localStorage，只保留文字配置和人员数据。
+  if(light.config){
+   delete light.config.bg;
+   delete light.config.poster;
+   delete light.config.hall;
+  }
+  localStorage.setItem(KEY,JSON.stringify(light));
+ }catch(e){
+  console.error("配置保存失败",e);
+  toast("配置保存失败，可能是浏览器存储已满");
+ }
+}
+function uid(){return "P"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
+function cap(t){return Number(state.config.caps[t])||Number(state.config.cap)||10}
+function main(t){return state.config.main.map(Number).includes(Number(t))}
+function ppl(t){return state.people.filter(p=>Number(p.table)===Number(t))}
+function personAt(t,s){return state.people.find(p=>Number(p.table)===Number(t)&&Number(p.seat)===Number(s))}
+function phoneLast4(p){return String(p.phone||"").slice(-4)}
+function displayName(p){
+ let same=state.people.filter(x=>x.name===p.name);
+ return same.length>1?`${p.name}（${phoneLast4(p)}）`:p.name
+}
+function maskPhone(phone){
+ let s=String(phone||"");
+ return /^1\d{10}$/.test(s)?s.slice(0,3)+"****"+s.slice(7):s
+}
+function stat(t){
+ let ps=ppl(t),c=cap(t);
+ return{used:ps.length,cap:c,open:Math.max(0,c-ps.length),full:ps.length>=c,main:main(t),mine:ps.some(p=>p.id===state.my)}
+}
+function imgReader(file,cb){
+ if(!file)return;
+ let r=new FileReader();
+ r.onload=()=>cb(r.result);
+ r.readAsDataURL(file)
+}
+function applyBg(){
+ if(assets.bg){
+  $("entry").style.backgroundImage=`url(${assets.bg})`;
+  $("entry").classList.add("has-bg");
+ }else{
+  $("entry").style.backgroundImage="";
+  $("entry").classList.remove("has-bg");
+ }
+}
+function header(){
+ $("topSub").textContent=`${state.config.event}｜${state.config.date}`;
+ applyBg();
+}
+function renderPoster(){
+ let c=state.config;
+ $("posterBox").innerHTML=assets.poster
+  ? `<img class="poster-img" src="${assets.poster}" alt="活动主画面海报">`
+  : `<div class="poster-empty"><h1>${esc(c.event)}</h1><p>时间：${esc(c.date)}</p><p>地点：${esc(c.venue)}</p><p>主办：${esc(c.org)}</p></div>`;
+}
+function renderHall(){
+ $("hallBox").innerHTML=assets.hall
+  ? `<img src="${assets.hall}" alt="宴会厅现场桌位图">`
+  : `<div class="hall-empty"><div><b style="color:var(--dark)">暂无宴会厅现场图</b><br>管理员上传后，参会人员可对照桌号位置选择座位。</div></div>`;
+}
+function fillSelect(){
+ let sel=$("tableSelect");
+ sel.innerHTML="";
+ for(let i=1;i<=state.config.total;i++){
+  let s=stat(i);
+  let opt=document.createElement("option");
+  opt.value=i;
+  opt.textContent=`${i}号桌｜${s.main?"主桌":s.full?"已满":"可选"}｜${s.used}/${s.cap}`;
+  sel.appendChild(opt)
+ }
+ sel.value=state.selectedTable||1
+}
+function renderTable(){
+ let t=Number($("tableSelect").value)||1;
+ state.selectedTable=t;
+ save();
+ let s=stat(t);
+ $("tableStatus").innerHTML=`<h3>${t}号桌 ${s.main?"｜主桌锁定":s.full?"｜已满":"｜可选"}</h3><p>当前：${s.used}/${s.cap}，剩余 ${s.open} 个座位</p><p>${s.main?"主桌由主办方安排，普通用户不可选择。":"点击下方空座位完成订座。"}</p>`;
+ renderSeats(t);
+ renderCompact();
+}
+function renderSeats(t){
+ let c=cap(t);
+ let html=`<div class="round-title">${t}号桌座位图</div><div class="round"><div class="table-center">${t}号桌</div>`;
+ let R=116,C=146;
+ for(let i=1;i<=c;i++){
+  let a=i/c*2*Math.PI-Math.PI/2;
+  let x=C+Math.cos(a)*R,y=C+Math.sin(a)*R;
+  let p=personAt(t,i);
+  let cls=p?(p.id===state.my?"mine":"used"):(main(t)?"lock":"");
+  let text=p?`${i}座<br>${displayName(p).slice(0,5)}`:`${i}座`;
+  let onclick=p?`showPerson('${p.id}')`:(!main(t)?`startJoin(${t},${i})`:"");
+  html+=`<button class="seat ${cls}" style="left:${x}px;top:${y}px" onclick="${onclick}">${text}</button>`
+ }
+ html+=`</div>`;
+ $("seatPanel").innerHTML=html
+}
+function renderCompact(){
+ let html="";
+ for(let i=1;i<=state.config.total;i++){
+  let s=stat(i);
+  html+=`<div class="compact-row"><b>${i}号桌</b><span>${s.main?"主桌锁定":s.full?"已满":"剩余"+s.open}｜${s.used}/${s.cap}</span><button class="btn small" onclick="pickTable(${i})">查看</button></div>`
+ }
+ $("compactList").innerHTML=html
+}
+window.pickTable=function(t){
+ $("tableSelect").value=t;
+ renderTable();
+ document.getElementById("tableStatus").scrollIntoView({behavior:"smooth",block:"center"})
+}
+window.startJoin=function(t,s){
+ chosen={table:t,seat:s};
+ $("joinSub").textContent=`正在选择 ${t}号桌 · ${s}座`;
+ ["joinName","joinPhone","joinCompany","joinTitle","joinIntro"].forEach(id=>$(id).value="");
+ show("joinModal")
+}
+window.showPerson=function(id){
+ let p=state.people.find(x=>x.id===id);
+ if(!p)return;
+ toast(`${displayName(p)}：${p.table}号桌 ${p.seat}座`)
+}
+function confirmJoin(){
+ if(!chosen)return;
+ let name=$("joinName").value.trim(),phone=$("joinPhone").value.trim();
+ if(!name||!phone){toast("姓名和手机号为必填");return}
+ if(state.people.some(p=>p.phone===phone)){toast("该手机号已存在，不能重复录入");return}
+ if(personAt(chosen.table,chosen.seat)){toast("该座位已被选择");hide("joinModal");renderTable();return}
+ let p={id:uid(),table:chosen.table,seat:chosen.seat,name,phone,company:$("joinCompany").value.trim(),title:$("joinTitle").value.trim(),intro:$("joinIntro").value.trim(),vip:false};
+ state.people.push(p);
+ state.my=p.id;
+ save();
+ hide("joinModal");
+ renderAll();
+ toast(`已选择 ${p.table}号桌 ${p.seat}座`)
+}
+function personHTML(p){
+ return `<div class="person"><h4>${esc(displayName(p))}${p.id===state.my?" · 我的座位":""}${p.vip?" · 主桌":""}</h4><p>${p.table}号桌 · ${p.seat}座｜${esc(p.company||"未填写")}｜${esc(p.title||"未填写")}</p><p>手机号：${maskPhone(p.phone)}</p>${p.intro?`<p>备注：${esc(p.intro)}</p>`:""}</div>`
+}
+function renderPeople(){
+ let kw=($("peopleSearch").value||"").trim().toLowerCase();
+ let arr=state.people;
+ if(kw)arr=arr.filter(p=>[displayName(p),p.name,p.phone,p.company,p.title,p.table+"号桌"].some(v=>String(v||"").toLowerCase().includes(kw)));
+ $("peopleList").innerHTML=arr.length?arr.map(personHTML).join(""):`<div class="note">暂无人员</div>`
+}
+function query(){
+ let n=$("qName").value.trim(),tail=$("qPhone").value.trim();
+ if(!n){toast("请输入姓名");return}
+ let arr=state.people.filter(p=>p.name.includes(n));
+ if(tail)arr=arr.filter(p=>String(p.phone).endsWith(tail));
+ $("queryResult").innerHTML=arr.length?arr.map(personHTML).join(""):`<div class="note">未查询到座位信息</div>`
+}
+function fillCfg(){
+ let c=state.config;
+ $("cfgEvent").value=c.event;
+ $("cfgDate").value=c.date;
+ $("cfgVenue").value=c.venue;
+ $("cfgOrg").value=c.org;
+ $("cfgTotal").value=c.total;
+ $("cfgCap").value=c.cap;
+ $("cfgMain").value=c.main.join(",");
+ $("cfgCaps").value=Object.entries(c.caps||{}).map(([k,v])=>`${k}=${v}`).join("\n");
+ fillVipSelectors()
+}
+function parseList(s){
+ return String(s||"").split(/[,，\s]+/).map(x=>parseInt(x,10)).filter(n=>Number.isFinite(n)&&n>0)
+}
+function readCfg(){
+ let caps={};
+ String($("cfgCaps").value||"").split(/\n+/).forEach(l=>{
+  let m=l.trim().match(/^(\d+)\s*[=：:]\s*(\d+)$/);
+  if(m)caps[+m[1]]=+m[2]
+ });
+ state.config={...state.config,event:$("cfgEvent").value.trim()||"某某活动晚宴",date:$("cfgDate").value.trim()||"待设置",venue:$("cfgVenue").value.trim()||"待设置",org:$("cfgOrg").value.trim()||"主办方名称",total:Math.max(1,Math.min(200,+$("cfgTotal").value||15)),cap:Math.max(1,Math.min(50,+$("cfgCap").value||10)),main:parseList($("cfgMain").value),caps};
+ state.people=state.people.filter(p=>p.table<=state.config.total)
+}
+function fillVipSelectors(){
+ let vt=$("vipTable");
+ vt.innerHTML="";
+ let mains=state.config.main.length?state.config.main:[1];
+ mains.forEach(t=>{
+  let o=document.createElement("option");
+  o.value=t;
+  o.textContent=t+"号桌";
+  vt.appendChild(o)
+ });
+ fillVipSeats()
+}
+function fillVipSeats(){
+ let t=+$("vipTable").value||state.config.main[0]||1,vs=$("vipSeat");
+ vs.innerHTML="";
+ for(let i=1;i<=cap(t);i++){
+  let p=personAt(t,i),o=document.createElement("option");
+  o.value=i;
+  o.textContent=i+"座"+(p?"｜已占":"");
+  o.disabled=!!p;
+  vs.appendChild(o)
+ }
+}
+function addVip(){
+ let t=+$("vipTable").value,s=+$("vipSeat").value,n=$("vipName").value.trim(),ph=$("vipPhone").value.trim();
+ if(!main(t)){toast("请选择主桌");return}
+ if(!n||!ph){toast("姓名和手机号必填");return}
+ if(state.people.some(p=>p.phone===ph)){toast("手机号重复，无法录入");return}
+ if(personAt(t,s)){toast("该座位已有人员");return}
+ state.people.push({id:uid(),table:t,seat:s,name:n,phone:ph,company:$("vipCompany").value.trim(),title:$("vipTitle").value.trim(),intro:$("vipIntro").value.trim(),vip:true});
+ save();
+ renderAll();
+ ["vipName","vipPhone","vipCompany","vipTitle","vipIntro"].forEach(id=>$(id).value="");
+ toast("主桌人员已添加")
+}
+function importVip(){
+ let lines=String($("vipBatch").value||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ let ok=0,skip=0;
+ for(let line of lines){
+  let a=line.split(/[,，]/).map(x=>x.trim()),t=+a[0],s=+a[1],n=a[2],ph=a[3];
+  if(!main(t)||!s||!n||!ph||state.people.some(p=>p.phone===ph)||personAt(t,s)){skip++;continue}
+  state.people.push({id:uid(),table:t,seat:s,name:n,phone:ph,company:a[4]||"",title:a[5]||"",intro:a[6]||"",vip:true});
+  ok++
+ }
+ save();
+ renderAll();
+ toast(`导入成功 ${ok} 人，跳过 ${skip} 行`)
+}
+function saveCfg(){
+ readCfg();
+ save();
+ renderAll();
+ toast("配置已保存")
+}
+function renderAll(){
+ header();
+ renderPoster();
+ renderHall();
+ fillSelect();
+ renderTable();
+ renderPeople();
+ fillCfg();
+ updateAdminUI();
+}
+function show(id){$(id).classList.add("show")}
+function hide(id){$(id).classList.remove("show")}
+function setView(v){
+ ["select","query","people"].forEach(x=>$(x+"View").classList.toggle("hide",x!==v));
+ document.querySelectorAll(".action-tabs .btn").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+ if(v==="people")renderPeople()
+}
+function updateAdminUI(){
+ $("adminBar").classList.toggle("show",!!state.isAdmin);
+ $("adminOpen").classList.toggle("hide",!!state.isAdmin);
+}
+function adminLogin(){
+ let pwd=$("entryPwd").value.trim();
+ if(pwd==="admin123"){
+  state.isAdmin=true;
+  $("entry").classList.add("hide");
+  $("config").classList.add("show");
+  updateAdminUI();
+  toast("已进入管理配置")
+ }else toast("管理员密码不正确")
+}
+function openAdmin(){
+ let pwd=prompt("请输入管理员密码");
+ if(pwd===null)return;
+ if(String(pwd).trim()==="admin123"){
+  state.isAdmin=true;
+  $("config").classList.add("show");
+  updateAdminUI();
+  fillCfg();
+  toast("已打开管理配置")
+ }else toast("管理员密码不正确")
+}
+function exitAdmin(){
+ state.isAdmin=false;
+ $("config").classList.remove("show");
+ updateAdminUI();
+ $("entry").classList.remove("hide");
+ $("entryPwd").value="";
+ toast("已退出管理")
+}
+function guestEnter(){
+ state.isAdmin=false;
+ $("entry").classList.add("hide");
+ $("config").classList.remove("show");
+ updateAdminUI();
+ setView("select")
+}
+function bind(){
+ $("entryAdmin").onclick=adminLogin;
+ $("entryGuest").onclick=guestEnter;
+ $("entryPwd").addEventListener("keydown",e=>{if(e.key==="Enter")adminLogin()});
+ $("adminOpen").onclick=openAdmin;
+ $("adminToggle").onclick=()=>{$("config").classList.toggle("show");fillCfg()};
+ $("adminExit").onclick=exitAdmin;
+ document.querySelectorAll(".action-tabs .btn").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+
+ $("cfgBg").onchange=e=>saveImageAsset("bg",e.target.files[0],1080,1920);
+ $("cfgPoster").onchange=e=>saveImageAsset("poster",e.target.files[0],1400,2200);
+ $("cfgHall").onchange=e=>saveImageAsset("hall",e.target.files[0],1600,2200);
+ $("clearImages").onclick=async()=>{
+  await delAsset("bg");await delAsset("poster");await delAsset("hall");
+  assets={bg:"",poster:"",hall:""};
+  delete state.config.bgSaved;delete state.config.posterSaved;delete state.config.hallSaved;
+  save();renderAll();toast("图片已清除");
+ };
+
+ $("saveCfg").onclick=saveCfg;
+ $("tableSelect").onchange=renderTable;
+ $("viewTable").onclick=renderTable;
+ $("confirmJoin").onclick=confirmJoin;
+ $("closeJoin").onclick=()=>hide("joinModal");
+ $("runQuery").onclick=query;
+ $("peopleSearch").oninput=renderPeople;
+ $("vipTable").onchange=fillVipSeats;
+ $("addVip").onclick=addVip;
+ $("importVip").onclick=importVip;
+
+ $("exportData").onclick=()=>{
+  const exportState={...state,isAdmin:false,assets};
+  let a=document.createElement("a"),b=new Blob([JSON.stringify(exportState,null,2)],{type:"application/json"});
+  a.href=URL.createObjectURL(b);
+  a.download="宴会订座数据.json";
+  a.click();
+  URL.revokeObjectURL(a.href)
+ };
+ $("importBtn").onclick=()=>$("importFile").click();
+ $("importFile").onchange=e=>{
+  let f=e.target.files[0];
+  if(!f)return;
+  let r=new FileReader();
+  r.onload=async()=>{
+   try{
+    let data=JSON.parse(r.result);
+    state={...clone(DEFAULT),...data,config:{...clone(DEFAULT.config),...(data.config||{})},people:Array.isArray(data.people)?data.people:[],isAdmin:false};
+    if(data.assets){
+     if(data.assets.bg){await putAsset("bg",data.assets.bg);assets.bg=data.assets.bg}
+     if(data.assets.poster){await putAsset("poster",data.assets.poster);assets.poster=data.assets.poster}
+     if(data.assets.hall){await putAsset("hall",data.assets.hall);assets.hall=data.assets.hall}
+    }
+    save();
+    renderAll();
+    toast("数据已导入")
+   }catch(err){console.error(err);toast("导入失败")}
+  };
+  r.readAsText(f)
+ };
+ ["joinModal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)hide(id)}));
+}
+bind();
+loadAssets().then(()=>{
+ renderAll();
+});
 </script>
 </body>
 </html>
